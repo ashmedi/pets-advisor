@@ -17,6 +17,8 @@ The rules from iteration 1 apply:
 - Give commands that work in Windows PowerShell.
 - Never commit secrets.
 
+An HTTP endpoint for the search was added afterwards: `iteration-2b-search-endpoint.md`.
+
 ## 2. Decisions already made
 
 | Topic | Decision |

@@ -83,6 +83,10 @@ npm run search -- --near "Kraków" --emergency --species dog
 | `--include-test` | Include test providers |
 | `--json` | Print the raw result |
 
+## Search endpoint
+
+A Supabase Edge Function, described in [docs/specs/iteration-2b-search-endpoint.md](docs/specs/iteration-2b-search-endpoint.md). Deploying and calling it: [docs/instructions.md](docs/instructions.md#7-search-endpoint).
+
 ## Development
 
 ```powershell

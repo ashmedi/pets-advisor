@@ -6,6 +6,7 @@
 4. [Remove test data](#4-remove-test-data)
 5. [How to read the import report](#5-how-to-read-the-import-report)
 6. [Search for vets](#6-search-for-vets)
+7. [Search endpoint](#7-search-endpoint)
 
 All commands are for **Windows PowerShell** and are run in the `pets-advisor` folder:
 
@@ -303,3 +304,66 @@ The options are listed in [README.md](../README.md#searching-vets). To search te
 - **Open until:** the local time of the vet. It is shown only when you filter by time.
 - **Hours that day:** `closed` can also mean that the hours for that day are not filled in.
 - **No match within 50 km:** the nearest match farther away is named instead.
+
+---
+
+## 7. Search endpoint
+
+An HTTPS address that other programs can use to search for vets. It only searches; it cannot change data.
+
+```
+https://<project-ref>.supabase.co/functions/v1/search-vets
+```
+
+### 7.1 Set up (once)
+
+1. Create an API key, save it in `.env.local` and give it to the function. Run all lines together:
+
+   ```powershell
+   $bytes = New-Object byte[] 32
+   [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+   $key = -join ($bytes | ForEach-Object { $_.ToString('x2') })
+   Add-Content -Path .env.local -Value "`r`nSEARCH_API_KEY=$key" -Encoding ascii
+   npx supabase secrets set "SEARCH_API_KEY=$key"
+   ```
+
+2. Deploy the function (no Docker needed):
+
+   ```powershell
+   npx supabase functions deploy search-vets --use-api
+   ```
+
+Deploy again whenever files in `supabase\functions\` change. The database migrations (section 1) must be applied too.
+
+### 7.2 Call it
+
+```powershell
+$key = (Get-Content .env.local | Where-Object { $_ -like 'SEARCH_API_KEY=*' } | Select-Object -Last 1).Split('=', 2)[1]
+$url = 'https://<project-ref>.supabase.co/functions/v1/search-vets'
+
+Invoke-RestMethod "$($url)?lat=50.0513&lng=19.9449&species=cat&open_now=true&include_test=true" -Headers @{ 'x-api-key' = $key } | ConvertTo-Json -Depth 5
+```
+
+More examples for the part after `?`:
+
+| Search | Query |
+|---|---|
+| Open at a time | `lat=50.05&lng=19.94&open_at=2026-12-20T18:00%2B01:00` |
+| Emergency, for a dog | `lat=50.05&lng=19.94&mode=emergency&species=dog` |
+| Home visits, English | `lat=50.05&lng=19.94&home_visits=yes&languages=en` |
+
+In a URL, write the `+` of a time offset as `%2B`. All parameters are listed in the [endpoint specification](specs/iteration-2b-search-endpoint.md).
+
+### 7.3 Errors
+
+| Status | What to do |
+|---|---|
+| 400 | Read the `error` message and correct the request |
+| 401 | Send the right key in the `x-api-key` header |
+| 404 | Deploy the function (7.1) and check the address |
+| 500 `the endpoint is not configured` | Set the `SEARCH_API_KEY` secret (7.1) |
+| 500 `search failed` | See the function's logs in the Supabase dashboard under *Edge Functions*. Check that migrations are applied |
+
+### 7.4 Keeping the key safe
+
+Give the key only to people and server programs that need it. Never put it in git, chat or a web page. To replace it, repeat step 1 of 7.1; the old key stops working.
