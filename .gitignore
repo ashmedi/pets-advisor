@@ -1,0 +1,12 @@
+node_modules/
+.env.local
+data/
+reports/
+supabase/.temp/
+
+# other environment files and local leftovers
+.env
+.env.*
+!.env.example
+*.log
+.claude/settings.local.json

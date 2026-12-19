@@ -29,16 +29,19 @@
 | Geocoding | **Nominatim** (OpenStreetMap), contact email from `.env.local` |
 | Country format | ISO 3166-1 alpha-2 codes (`PL`, `US`) |
 | Multi-select cells | Google Sheets multi-select dropdowns, exported as `cat, rabbit` |
-| Invalid rows | Rows missing a required field are skipped and reported. Everything else imports, with warnings |
+| Invalid rows | Rows missing a required field are skipped and reported. Everything else imports, with warnings. An existing provider whose row is skipped keeps its data and active status |
 
 ## 3. Repository layout
 
 ```
 pets-advisor/
 ├─ supabase/
-│  ├─ config.toml              (created by `supabase init`)
+│  ├─ config.jsonc             (created by `supabase init`)
+│  ├─ .gitignore               (created by `supabase init`)
+│  ├─ README.md                (created by `supabase init`)
 │  └─ migrations/
-│     └─ <timestamp>_init_providers.sql
+│     ├─ <timestamp>_init_providers.sql
+│     └─ <timestamp>_keep_skipped_providers.sql
 ├─ scripts/
 │  └─ import/
 │     ├─ index.ts              CLI entry point
@@ -257,6 +260,12 @@ create index provider_opening_hours_lookup_idx on public.provider_opening_hours 
 alter table public.import_runs            enable row level security;
 alter table public.providers              enable row level security;
 alter table public.provider_opening_hours enable row level security;
+
+-- New Supabase projects no longer grant table access to API roles by default.
+-- Only service_role gets access; anon and authenticated get none.
+grant select, insert, update, delete
+  on public.import_runs, public.providers, public.provider_opening_hours
+  to service_role;
 ```
 
 If Postgres rejects the generated `location` column, stop and tell the user. Propose replacing it with a trigger that sets `location` on insert and update, and wait for approval.
@@ -267,7 +276,7 @@ If Postgres rejects the generated `location` column, stop and tell the user. Pro
      1. Upsert into `providers` by `id`, overwriting all sheet-derived columns.
      2. Set `is_active = true`, `deactivated_at = null`, `last_seen_at = now()`, `last_import_run_id = p_run_id`, `updated_at = now()`. Keep `first_imported_at` unchanged on update.
      3. Delete the provider's rows in `provider_opening_hours` and insert the new ones.
-   - Then set `is_active = false` and `deactivated_at = now()` on every provider that is currently active and whose `id` is **not** in `p_rows`.
+   - Then set `is_active = false` and `deactivated_at = now()` on every provider that is currently active and whose `id` is **not** in `p_rows` and not in `p_keep_ids` (`integer[]`, the ids of rows skipped because of errors; added by the second migration).
    - Return `{ "imported": n, "reactivated": n, "deactivated": n, "deactivated_ids": [...] }`. "Reactivated" counts providers that were inactive before this run.
    - Use `security definer` and `set search_path = public, extensions`. Then `revoke execute ... from public, anon, authenticated` and `grant execute ... to service_role`.
 4. Tell the user to run `npx supabase db push`.
@@ -292,7 +301,7 @@ npm run import -- --file data/<file>.xlsx [--dry-run] [--no-geocode] [--force]
 2. Load existing providers from Supabase: `id, is_active, latitude, longitude, location_source, geocoded_address`.
 3. **Safety check.** Abort without writing if either is true:
    - zero rows are valid
-   - the run would deactivate more than 50% of currently active providers (skip this check when fewer than 10 providers are active)
+   - the run would deactivate more than 50% of currently active providers, not counting those kept because their row has errors (skip this check when fewer than 10 providers are active)
 
    `--force` overrides the second check only.
 4. Geocode (section 3.1).
@@ -312,6 +321,7 @@ npm run import -- --file data/<file>.xlsx [--dry-run] [--no-geocode] [--force]
         &format=jsonv2&limit=1&email=<NOMINATIM_EMAIL>
     ```
     Send the header `User-Agent: pets-advisor-import/0.1 (<NOMINATIM_EMAIL>)`. Leave out empty parameters.
+    In the `street` parameter only, remove a leading `ul.` and a trailing suite or unit number (`Suite 450`, `Ste. 2B`, `Unit C`, `#12`), which Nominatim does not recognise. The stored address and the address key keep the text as typed.
 - **Rate limit:** at most 1 request per second. Wait 1,100 ms between calls. Never run calls in parallel. These limits are required by Nominatim's usage policy.
 - **Found:** store coordinates, `location_source = 'nominatim'`, and `geocoded_address = <key>`.
 - **Not found:** coordinates `null`, `geocoded_address = <key>` (so the same failing address is not retried every run), and a warning asking the team to check the address or add coordinates.
@@ -357,6 +367,7 @@ Write vitest unit tests for:
 - **URL validation:** including the placeholder `[link do profilu na vetloove]`
 - **Required fields and ids:** a missing required field gives an error; duplicate ids give errors on all rows with that id
 - **Address key:** building the geocoding address key
+- **Street query:** cleaning the street sent to Nominatim
 
 `npm test` and `npm run typecheck` must both pass.
 
@@ -399,7 +410,7 @@ Run in the Supabase SQL editor where indicated.
   1. Delete one row from a copy of the file and import it. That provider has `is_active = false` and `deactivated_at` set; the others are unchanged.
   2. Import the original file again. The provider is active again and the report shows 1 reactivated.
 - [ ] `select * from import_runs order by id desc;` shows one row per real import, with counts and the report.
-- [ ] Public access is blocked: a `select` on `providers` with the publishable/anon key returns no rows.
+- [ ] Public access is blocked: a `select` on `providers` with the publishable/anon key fails with "permission denied" (or returns no rows).
 - [ ] `git status` shows no `.env.local`, `data/` or `reports/` files.
 
 ## 7. Later iterations (do not build now)
