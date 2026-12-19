@@ -4,9 +4,11 @@
   "type": "module",
   "scripts": {
     "import": "tsx scripts/import/index.ts",
+    "search": "tsx scripts/search/index.ts",
     "generate:test-data": "tsx scripts/generate/index.ts",
     "test-data:clean": "tsx scripts/generate/clean.ts",
     "test": "vitest run",
+    "test:db": "vitest run --config vitest.db.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

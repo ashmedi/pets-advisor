@@ -45,25 +45,23 @@ export function streetForSearch(street: string): string {
 
 const NOT_FOUND = 'address not found by Nominatim; check the address or add latitude and longitude';
 
-/** Nominatim structured search, at most one request per 1.1 seconds. Call sequentially only. */
-export function nominatimSearch(email: string): Search {
+export interface Place {
+  lat: string;
+  lon: string;
+  display_name: string;
+}
+
+/** Nominatim search, at most one request per 1.1 seconds. Call sequentially only. */
+export function nominatimClient(email: string) {
   let lastCallEnded = 0;
-  return async (p) => {
+  return async (query: Record<string, string | null>): Promise<Place[]> => {
     const wait = lastCallEnded + 1100 - Date.now();
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
 
     const params = new URLSearchParams();
-    const query = {
-      street: p.street_address && streetForSearch(p.street_address),
-      city: p.city,
-      postalcode: p.postal_code,
-      state: p.region,
-      countrycodes: p.country.toLowerCase(),
-      format: 'jsonv2',
-      limit: '1',
-      email,
-    };
-    for (const [key, value] of Object.entries(query)) if (value) params.set(key, value);
+    for (const [key, value] of Object.entries({ ...query, format: 'jsonv2', limit: '1', email })) {
+      if (value) params.set(key, value);
+    }
 
     try {
       const response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
@@ -71,12 +69,25 @@ export function nominatimSearch(email: string): Search {
         signal: AbortSignal.timeout(30_000),
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const results = (await response.json()) as { lat: string; lon: string }[];
-      const first = results[0];
-      return first ? { latitude: Number(first.lat), longitude: Number(first.lon) } : null;
+      return (await response.json()) as Place[];
     } finally {
       lastCallEnded = Date.now();
     }
+  };
+}
+
+/** Structured search for a provider's address. */
+export function nominatimSearch(email: string): Search {
+  const request = nominatimClient(email);
+  return async (p) => {
+    const [first] = await request({
+      street: p.street_address && streetForSearch(p.street_address),
+      city: p.city,
+      postalcode: p.postal_code,
+      state: p.region,
+      countrycodes: p.country.toLowerCase(),
+    });
+    return first ? { latitude: Number(first.lat), longitude: Number(first.lon) } : null;
   };
 }
 

@@ -5,6 +5,7 @@
 3. [Generate and import test data](#3-generate-and-import-test-data)
 4. [Remove test data](#4-remove-test-data)
 5. [How to read the import report](#5-how-to-read-the-import-report)
+6. [Search for vets](#6-search-for-vets)
 
 All commands are for **Windows PowerShell** and are run in the `pets-advisor` folder:
 
@@ -285,3 +286,20 @@ A value that is not valid is left empty in the database.
 | `Check .env.local` | Complete the setup in section 1 |
 | `… already exists. Add --overwrite` | Add `--overwrite`, or choose another `--out` |
 | `Could not read providers from Supabase` or `Could not count test providers` | Check the internet connection and `.env.local`. After an update of the project, run `npx supabase db push` |
+
+---
+
+## 6. Search for vets
+
+A command for checking by hand what the search finds. It changes nothing.
+
+```powershell
+npm run search -- --near "Kazimierz, Kraków" --species cat --open-now
+```
+
+The options are listed in [README.md](../README.md#searching-vets). To search test data, add `--include-test`.
+
+- **Times:** `--open-at "2026-12-20T18:00" --tz Europe/Warsaw` means 18:00 in Warsaw. Without an offset or `--tz` the command stops.
+- **Open until:** the local time of the vet. It is shown only when you filter by time.
+- **Hours that day:** `closed` can also mean that the hours for that day are not filled in.
+- **No match within 50 km:** the nearest match farther away is named instead.

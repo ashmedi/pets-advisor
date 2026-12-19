@@ -63,9 +63,30 @@ npm run test-data:clean            # shows the count only
 npm run test-data:clean -- --yes   # deletes test providers only
 ```
 
+## Searching vets
+
+```powershell
+npm run search -- --near "Kazimierz, Kraków" --species cat --open-now
+npm run search -- --lat 51.5074 --lng -0.1278 --open-at "2026-12-20T18:00" --tz Europe/London --include-test
+npm run search -- --near "Kraków" --emergency --species dog
+```
+
+| Option | Meaning |
+|---|---|
+| `--lat`, `--lng` or `--near "<place>"` | Where to search from (one of the two is required) |
+| `--open-at <date-time>` | Open at this moment. Give an offset (`+01:00`, `Z`) or add `--tz` |
+| `--open-now` | Open right now |
+| `--emergency` | Open now and 24h or accepting emergencies. Not with `--open-at`, `--open-now` or `--specialties` |
+| `--species`, `--specialties`, `--languages` | Comma-separated. All species and specialties must match, any language |
+| `--home-visits yes\|no` | Filter on home visits |
+| `--limit`, `--max-radius-km` | Defaults 3 and 50 |
+| `--include-test` | Include test providers |
+| `--json` | Print the raw result |
+
 ## Development
 
 ```powershell
-npm test
+npm test            # offline
+npm run test:db     # against the Supabase project; uses fixture ids 999001-999099
 npm run typecheck
 ```
