@@ -50,7 +50,18 @@ npx supabase db push
 npm run import -- --file data/<file>.xlsx [--dry-run] [--no-geocode] [--force]
 ```
 
-The procedure for the team is in [docs/data-refresh.md](docs/data-refresh.md).
+Full instructions, including how to read the report, are in [docs/instructions.md](docs/instructions.md).
+
+## Test data
+
+Made-up providers (ids from 900000, names starting with `[TEST] `) in the same database as real data:
+
+```powershell
+npm run generate:test-data -- --count 200 [--broken 13] [--overwrite]
+npm run import -- --file data/test-providers.xlsx
+npm run test-data:clean            # shows the count only
+npm run test-data:clean -- --yes   # deletes test providers only
+```
 
 ## Development
 

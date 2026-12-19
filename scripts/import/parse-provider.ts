@@ -1,5 +1,6 @@
 import { parseDay, type OpeningHours } from './hours.js';
 import type { Column, SheetRow } from './read-workbook.js';
+import { scopeOfId, TEST_NAME_PREFIX } from './scope.js';
 
 const TYPES = ['vet', 'groomer', 'behaviorist', 'trainer', 'pet_sitter', 'pet_hotel', 'pet_cemetery'];
 const SPECIES = ['dog', 'cat', 'rabbit', 'rodent', 'ferret', 'bird', 'reptile', 'fish', 'other_exotic'];
@@ -149,6 +150,13 @@ export function parseProvider(cells: Record<Column, string | null>) {
   const type = required('type');
   if (type !== '' && !TYPES.includes(type)) errors.push(`type "${type}" is not one of: ${TYPES.join(', ')}`);
   const name = required('name');
+  if (id !== null && name !== '') {
+    if (scopeOfId(id) === 'test' && !name.startsWith(TEST_NAME_PREFIX)) {
+      errors.push('test id range requires a "[TEST] " name prefix');
+    } else if (scopeOfId(id) === 'real' && name.startsWith(TEST_NAME_PREFIX.trim())) {
+      errors.push('the "[TEST]" name prefix is only allowed in the test id range (900000 and above)');
+    }
+  }
   const country = required('country').toUpperCase();
   if (country !== '' && !/^[A-Z]{2}$/.test(country)) errors.push(`country "${cells.country}" is not a 2-letter code`);
   const city = required('city');

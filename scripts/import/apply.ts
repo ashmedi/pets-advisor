@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ExistingProvider } from './geocode.js';
 import type { Provider } from './parse-provider.js';
 import type { Report } from './report.js';
+import { fileScope, scopeOfId, type Scope } from './scope.js';
 
 export interface ApplyResult {
   imported: number;
@@ -32,7 +33,9 @@ export function previewChanges(
   skippedIds: Set<number>,
   force: boolean,
 ) {
-  const active = [...existing.values()].filter((p) => p.is_active);
+  const scope = fileScope(validIds);
+  // Only providers in the file's scope count, and only they can be deactivated.
+  const active = [...existing.values()].filter((p) => p.is_active && scopeOfId(p.id) === scope);
   const missing = active.filter((p) => !validIds.has(p.id));
   // A row with errors is still in the sheet, so its provider is not deactivated.
   const keptIds = missing.filter((p) => skippedIds.has(p.id)).map((p) => p.id);
@@ -40,17 +43,22 @@ export function previewChanges(
   const reactivated = [...existing.values()].filter((p) => !p.is_active && validIds.has(p.id)).length;
 
   let abortReason: string | null = null;
-  if (validIds.size === 0) abortReason = 'no valid rows';
+  if (scope === 'none') abortReason = 'no valid rows';
+  else if (scope === 'mixed') abortReason = 'File mixes real and test providers. Import them separately.';
   else if (!force && active.length >= 10 && deactivatedIds.length > active.length / 2) {
     abortReason =
       `the run would deactivate ${deactivatedIds.length} of ${active.length} active providers ` +
       '(more than 50%); use --force if this is intended';
   }
-  return { deactivatedIds, keptIds, reactivated, abortReason };
+  return { scope, deactivatedIds, keptIds, reactivated, abortReason };
 }
 
-export async function startRun(db: SupabaseClient, sourceFile: string): Promise<number> {
-  const { data, error } = await db.from('import_runs').insert({ source_file: sourceFile }).select('id').single();
+export async function startRun(db: SupabaseClient, sourceFile: string, scope: Scope): Promise<number> {
+  const { data, error } = await db
+    .from('import_runs')
+    .insert({ source_file: sourceFile, scope })
+    .select('id')
+    .single();
   if (error) throw new Error(`Could not create the import run: ${error.message}`);
   return data.id as number;
 }
@@ -59,11 +67,13 @@ export async function applyImport(
   db: SupabaseClient,
   runId: number,
   providers: Provider[],
+  scope: Scope,
   skippedIds: number[],
 ): Promise<ApplyResult> {
   const { data, error } = await db.rpc('apply_provider_import', {
     p_run_id: runId,
     p_rows: providers,
+    p_scope: scope,
     p_keep_ids: skippedIds,
   });
   if (error) throw new Error(`Import failed, nothing was changed: ${error.message}`);

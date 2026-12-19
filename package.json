@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "import": "tsx scripts/import/index.ts",
+    "generate:test-data": "tsx scripts/generate/index.ts",
+    "test-data:clean": "tsx scripts/generate/clean.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
@@ -14,6 +16,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@faker-js/faker": "^10.6.0",
     "@types/node": "^26.6.12",
     "supabase": "^3.7.0",
     "tsx": "^4.23.16",

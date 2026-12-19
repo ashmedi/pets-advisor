@@ -1,4 +1,5 @@
 import type { Provider } from './parse-provider.js';
+import type { FileScope } from './scope.js';
 
 export interface ExistingProvider {
   id: number;
@@ -79,8 +80,16 @@ export function nominatimSearch(email: string): Search {
   };
 }
 
+export type GeocodeMode = 'geocode' | 'dry-run' | 'no-geocode';
+
+/** Test files never go to Nominatim: their addresses are made up. */
+export function geocodeMode(scope: FileScope, dryRun: boolean, noGeocode: boolean): GeocodeMode {
+  if (noGeocode || scope === 'test') return 'no-geocode';
+  return dryRun ? 'dry-run' : 'geocode';
+}
+
 export interface GeocodeOptions {
-  mode: 'geocode' | 'dry-run' | 'no-geocode';
+  mode: GeocodeMode;
   search: Search;
   warn: (provider: Provider, message: string) => void;
 }

@@ -1,10 +1,12 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import type { GeocodeStats } from './geocode.js';
 import type { Issue } from './parse-provider.js';
+import type { FileScope } from './scope.js';
 
 export interface Report {
   file: string;
   timestamp: string;
+  scope: FileScope;
   status: 'DRY RUN' | 'APPLIED' | 'ABORTED' | 'FAILED';
   /** Why the run was aborted or failed, or why a real run would be. */
   problem: string | null;
@@ -45,6 +47,7 @@ function geocodingLine(status: Report['status'], g: GeocodeStats): string {
 export function formatReport(r: Report): string {
   const lines = [
     `Import report – ${r.file} – ${r.timestamp} – ${r.status}`,
+    `Scope: ${r.scope.toUpperCase()}`,
     `Rows read: ${r.rowsRead} | imported: ${r.rowsImported} | skipped: ${r.rowsSkipped}`,
   ];
   if (r.geocoding) lines.push(geocodingLine(r.status, r.geocoding));

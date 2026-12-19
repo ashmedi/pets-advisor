@@ -1,27 +1,14 @@
 import { parseArgs } from 'node:util';
 import { createClient } from '@supabase/supabase-js';
-import dotenv from 'dotenv';
-import { z } from 'zod';
 import { applyImport, finishRun, loadExisting, previewChanges, startRun } from './apply.js';
-import { geocodeProviders, nominatimSearch } from './geocode.js';
+import { loadEnv } from './env.js';
+import { geocodeMode, geocodeProviders, nominatimSearch } from './geocode.js';
 import { parseRows } from './parse-provider.js';
 import { readWorkbook } from './read-workbook.js';
 import { displayTime, formatReport, saveReport, type Report } from './report.js';
+import type { Scope } from './scope.js';
 
 const USAGE = 'Usage: npm run import -- --file data/<file>.xlsx [--dry-run] [--no-geocode] [--force]';
-
-function loadEnv() {
-  dotenv.config({ path: '.env.local', quiet: true });
-  const required = z.string({ error: 'is missing' }).trim().min(1, 'is empty');
-  const result = z
-    .object({ SUPABASE_URL: required, SUPABASE_SECRET_KEY: required, NOMINATIM_EMAIL: required })
-    .safeParse(process.env);
-  if (!result.success) {
-    const problems = result.error.issues.map((i) => `${i.path.join('.')} ${i.message}`);
-    throw new Error(`Check .env.local: ${problems.join(', ')}`);
-  }
-  return result.data;
-}
 
 async function main() {
   const { values } = parseArgs({
@@ -54,6 +41,7 @@ async function main() {
   const report: Report = {
     file,
     timestamp: displayTime(started),
+    scope: preview.scope,
     status: dryRun ? 'DRY RUN' : preview.abortReason ? 'ABORTED' : 'APPLIED',
     problem: preview.abortReason,
     rowsRead: sheet.rows.length,
@@ -89,7 +77,7 @@ async function main() {
   }
 
   report.geocoding = await geocodeProviders(providers, existing, {
-    mode: values['no-geocode'] ? 'no-geocode' : dryRun ? 'dry-run' : 'geocode',
+    mode: geocodeMode(preview.scope, dryRun, values['no-geocode']),
     search: nominatimSearch(env.NOMINATIM_EMAIL),
     warn: (provider, message) => {
       const row = parsed.providers.find((p) => p.provider === provider)!.row;
@@ -102,9 +90,11 @@ async function main() {
     return;
   }
 
-  const runId = await startRun(db, file);
+  // 'mixed' and 'none' have an abort reason, so a run that gets here has a real scope.
+  const scope = preview.scope as Scope;
+  const runId = await startRun(db, file, scope);
   try {
-    const result = await applyImport(db, runId, providers, parsed.skippedIds);
+    const result = await applyImport(db, runId, providers, scope, parsed.skippedIds);
     report.rowsImported = result.imported;
     report.deactivated = result.deactivated;
     report.deactivatedIds = result.deactivated_ids;
