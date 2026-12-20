@@ -1,7 +1,7 @@
 # Pets Advisor
 
-Provider data in Supabase, loaded from the team's spreadsheet by a manually triggered import.
-Specification: [docs/specs/iteration-1-data-import.md](docs/specs/iteration-1-data-import.md).
+A chat that helps pet owners find a vet, on provider data in Supabase that is loaded from the team's spreadsheet by a manually triggered import.
+Specifications are in [docs/specs/](docs/specs/).
 
 All commands below are for Windows PowerShell.
 
@@ -17,7 +17,7 @@ The secret key bypasses all security rules. Never put it in code, the browser or
 
 ### 2. Local setup
 
-Node.js 20 or newer is required (check with `node -v`).
+Node.js 20.9 or newer is required (check with `node -v`).
 
 ```powershell
 npm install
@@ -86,6 +86,57 @@ npm run search -- --near "Kraków" --emergency --species dog
 ## Search endpoint
 
 A Supabase Edge Function, described in [docs/specs/iteration-2b-search-endpoint.md](docs/specs/iteration-2b-search-endpoint.md). Deploying and calling it: [docs/instructions.md](docs/instructions.md#7-search-endpoint).
+
+## Chat
+
+A Next.js app: [docs/specs/iteration-3-chat.md](docs/specs/iteration-3-chat.md).
+
+```powershell
+npm run dev        # http://localhost:3000
+```
+
+It also reads `.env.local`. Besides the variables above it needs:
+
+| Variable | Value |
+|---|---|
+| `AI_PROVIDER` | `anthropic` (default), `google` or `openai` |
+| `AI_MODEL` | Exact model id of that provider. Default for Anthropic: `claude-haiku-5-5` |
+| `ANTHROPIC_API_KEY` | Key from the Claude Console (platform.claude.com), with API credits |
+| `TEST_MODE` | `true`: the search includes test providers and the page shows "Test data" |
+| `SITE_PASSWORD` | Shared password. Empty means no password, for local use only |
+| `SITE_COOKIE_SECRET` | Random text of 32 or more characters, required with a password |
+| `DAILY_MESSAGE_LIMIT` | Messages per day (UTC) for all users together. Default 500 |
+
+Restart `npm run dev` after changing `.env.local`.
+
+### Switching the AI provider
+
+Change `AI_PROVIDER` and `AI_MODEL`, add the key of that provider, and restart. No code changes.
+
+| `AI_PROVIDER` | Key | Where to create it |
+|---|---|---|
+| `anthropic` | `ANTHROPIC_API_KEY` | Claude Console |
+| `google` | `GOOGLE_GENERATIVE_AI_API_KEY` | Google AI Studio |
+| `openai` | `OPENAI_API_KEY` | OpenAI platform |
+
+Take the exact model id from the provider's current documentation. Run `npm run eval:chat` after switching.
+
+**Do not use Gemini's free tier for the Vercel version.** Google's terms require paid services for apps used by people in the EEA, the UK and Switzerland. The free tier is acceptable only for a developer's own local testing.
+
+### Geocoding
+
+Place names are looked up with Nominatim, cached for 30 days and limited to one request per second per server instance. This is acceptable under Nominatim's usage policy only at the scale of a few password-protected testers. **A public launch needs a paid geocoding provider.**
+
+### Checking how the AI behaves
+
+```powershell
+npm run eval:chat                     # scripted conversations; a pass/fail table and transcripts
+npm run eval:chat -- --repeat 3       # the same, several times, to catch occasional failures
+npm run chats:export                  # stored conversations to reports/chats-<date>.jsonl
+npm run chats:export -- --since 2026-12-01
+```
+
+`eval:chat` calls the real model, so it costs a little. It writes nothing to the database. Exported conversations contain whatever users typed: keep the file private and delete it after the review. The database deletes conversations after 90 days.
 
 ## Development
 

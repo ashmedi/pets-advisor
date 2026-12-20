@@ -10,6 +10,7 @@
     "search": "tsx scripts/search/index.ts",
     "generate:test-data": "tsx scripts/generate/index.ts",
     "test-data:clean": "tsx scripts/generate/clean.ts",
+    "chats:export": "tsx scripts/chats/export.ts",
     "test": "vitest run",
     "test:db": "vitest run --config vitest.db.config.ts",
     "eval:chat": "tsx evals/chat.ts",

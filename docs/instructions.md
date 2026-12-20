@@ -7,6 +7,7 @@
 5. [How to read the import report](#5-how-to-read-the-import-report)
 6. [Search for vets](#6-search-for-vets)
 7. [Search endpoint](#7-search-endpoint)
+8. [Run the chat and review conversations](#8-run-the-chat-and-review-conversations)
 
 All commands are for **Windows PowerShell** and are run in the `pets-advisor` folder:
 
@@ -367,3 +368,33 @@ In a URL, write the `+` of a time offset as `%2B`. All parameters are listed in 
 ### 7.4 Keeping the key safe
 
 Give the key only to people and server programs that need it. Never put it in git, chat or a web page. To replace it, repeat step 1 of 7.1; the old key stops working.
+
+---
+
+## 8. Run the chat and review conversations
+
+The settings it needs, and how to switch the AI provider, are in the [README](../README.md#chat).
+
+### 8.1 Run it on your computer
+
+1. Start it:
+
+   ```powershell
+   npm run dev
+   ```
+
+2. Open http://localhost:3000. Stop it with **Ctrl + C**.
+
+Polish characters need the Windows layout **Polish (Programmers)** (switch with **Win + Space**) and the **right Alt** key.
+
+### 8.2 Export stored conversations
+
+1. Export everything, or only from a date (UTC):
+
+   ```powershell
+   npm run chats:export
+   npm run chats:export -- --since 2026-12-01
+   ```
+
+2. Open `reports\chats-<today>.jsonl`. Each line is one conversation with its language, AI model and messages. Messages with `role` `tool` show what was searched (`tool_args`) and which vets came back (`tool_result`).
+3. Delete the file after the review: it contains whatever users typed. A second export on the same day replaces it.
