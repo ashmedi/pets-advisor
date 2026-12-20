@@ -1,6 +1,9 @@
 import { parseDay, type OpeningHours } from './hours.js';
 import type { Column, SheetRow } from './read-workbook.js';
 import { scopeOfId, TEST_NAME_PREFIX } from './scope.js';
+import { isTimeZone } from '../../lib/timezone.ts';
+
+export { isTimeZone };
 
 const TYPES = ['vet', 'groomer', 'behaviorist', 'trainer', 'pet_sitter', 'pet_hotel', 'pet_cemetery'];
 const SPECIES = ['dog', 'cat', 'rabbit', 'rodent', 'ferret', 'bird', 'reptile', 'fish', 'other_exotic'];
@@ -92,16 +95,6 @@ export const isEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)
 export function isHttpUrl(text: string): boolean {
   try {
     return ['http:', 'https:'].includes(new URL(text).protocol);
-  } catch {
-    return false;
-  }
-}
-
-export function isTimeZone(timeZone: string): boolean {
-  if (/^[+-]/.test(timeZone)) return false; // UTC offsets are not IANA zone names
-  try {
-    new Intl.DateTimeFormat('en', { timeZone });
-    return true;
   } catch {
     return false;
   }

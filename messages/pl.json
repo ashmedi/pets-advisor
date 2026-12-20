@@ -1,0 +1,80 @@
+{
+  "title": "PetsAdvisor – znajdź weterynarza",
+  "testData": "Dane testowe",
+  "language": "Język",
+  "disclaimer": {
+    "line": "PetsAdvisor pomaga znaleźć weterynarza. Nie jest weterynarzem i nie udziela porad medycznych.",
+    "full": "Jeśli życie Twojego zwierzęcia może być zagrożone, natychmiast zadzwoń do weterynarza. Informacje o lecznicach pochodzą z naszej bazy i mogą być nieaktualne, więc godziny otwarcia potwierdź telefonicznie. Rozmowy przechowujemy przez 90 dni, aby ulepszać usługę, a przetwarza je nasz dostawca AI. Nie podawaj danych osobowych, takich jak imię i nazwisko, adres czy numer telefonu.",
+    "more": "Więcej",
+    "less": "Mniej",
+    "hide": "Ukryj informację",
+    "show": "Pokaż informację"
+  },
+  "empty": {
+    "heading": "Jak możemy dziś pomóc Twojemu zwierzakowi?",
+    "examples": {
+      "diarrhea": "Mój kot ma biegunkę",
+      "rabbit": "Znajdź weterynarza dla mojego królika w Krakowie",
+      "tomorrow": "Weterynarz dla psa otwarty jutro wieczorem w Warszawie"
+    }
+  },
+  "chat": {
+    "inputLabel": "Twoja wiadomość",
+    "placeholder": "Napisz, czego potrzebujesz",
+    "send": "Wyślij",
+    "useLocation": "Użyj mojej lokalizacji",
+    "typing": "Piszę odpowiedź",
+    "error": "Coś poszło nie tak.",
+    "retry": "Spróbuj ponownie",
+    "locationShared": "Lokalizacja udostępniona",
+    "removeLocation": "Usuń lokalizację",
+    "locationError": "Nie udało się ustalić lokalizacji. Wpisz miasto lub dzielnicę."
+  },
+  "login": {
+    "password": "Hasło",
+    "submit": "Zaloguj się",
+    "wrong": "Nie udało się. Spróbuj ponownie."
+  },
+  "limits": {
+    "too_long": "Ta wiadomość jest za długa. Zmieść się w 1000 znaków.",
+    "conversation": "Ta rozmowa osiągnęła limit. Odśwież stronę, aby zacząć nową.",
+    "daily": "Osiągnęliśmy dzienny limit wiadomości. Spróbuj ponownie jutro."
+  },
+  "card": {
+    "openUntil": "Otwarte do {time}",
+    "today": "Dziś: {hours}",
+    "closed": "nieczynne",
+    "h24": "24h",
+    "emergencies": "Nagłe przypadki",
+    "call": "Zadzwoń",
+    "directions": "Dojazd",
+    "website": "Strona",
+    "book": "Umów wizytę",
+    "nearest": "Najbliższy dostępny, {km} km"
+  },
+  "species": {
+    "dog": "Pies",
+    "cat": "Kot",
+    "rabbit": "Królik",
+    "rodent": "Gryzoń",
+    "ferret": "Fretka",
+    "bird": "Ptak",
+    "reptile": "Gad",
+    "fish": "Ryba",
+    "other_exotic": "Inne egzotyczne"
+  },
+  "specialties": {
+    "general_practice": "Medycyna ogólna",
+    "surgery": "Chirurgia",
+    "internal_medicine": "Choroby wewnętrzne",
+    "dermatology": "Dermatologia",
+    "dentistry": "Stomatologia",
+    "cardiology": "Kardiologia",
+    "orthopedics": "Ortopedia",
+    "ophthalmology": "Okulistyka",
+    "oncology": "Onkologia",
+    "neurology": "Neurologia",
+    "diagnostic_imaging": "Diagnostyka obrazowa",
+    "exotic_animals": "Zwierzęta egzotyczne"
+  }
+}

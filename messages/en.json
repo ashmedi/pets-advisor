@@ -1,0 +1,80 @@
+{
+  "title": "PetsAdvisor – find a vet",
+  "testData": "Test data",
+  "language": "Language",
+  "disclaimer": {
+    "line": "PetsAdvisor helps you find a vet. It is not a vet and does not give medical advice.",
+    "full": "If your pet's life may be in danger, call a vet immediately. Vet information comes from our database and may be out of date, so please confirm opening hours by phone. Conversations are stored for 90 days to improve the service and are processed by our AI provider. Please don't share personal details such as your name, address or phone number.",
+    "more": "More",
+    "less": "Less",
+    "hide": "Hide notice",
+    "show": "Show notice"
+  },
+  "empty": {
+    "heading": "How can we help your pet today?",
+    "examples": {
+      "diarrhea": "My cat has diarrhea",
+      "rabbit": "Find a vet for my rabbit in Kraków",
+      "tomorrow": "Dog vet open tomorrow evening in Warsaw"
+    }
+  },
+  "chat": {
+    "inputLabel": "Your message",
+    "placeholder": "Describe what you need",
+    "send": "Send",
+    "useLocation": "Use my location",
+    "typing": "Writing a reply",
+    "error": "Something went wrong.",
+    "retry": "Try again",
+    "locationShared": "Location shared",
+    "removeLocation": "Remove location",
+    "locationError": "Couldn't get your location. Type your city or district instead."
+  },
+  "login": {
+    "password": "Password",
+    "submit": "Sign in",
+    "wrong": "That didn't work. Please try again."
+  },
+  "limits": {
+    "too_long": "That message is too long. Please keep it under 1,000 characters.",
+    "conversation": "This conversation has reached its limit. Reload the page to start a new one.",
+    "daily": "We've reached today's message limit. Please try again tomorrow."
+  },
+  "card": {
+    "openUntil": "Open until {time}",
+    "today": "Today: {hours}",
+    "closed": "closed",
+    "h24": "24h",
+    "emergencies": "Emergencies",
+    "call": "Call",
+    "directions": "Directions",
+    "website": "Website",
+    "book": "Book",
+    "nearest": "Nearest available, {km} km away"
+  },
+  "species": {
+    "dog": "Dog",
+    "cat": "Cat",
+    "rabbit": "Rabbit",
+    "rodent": "Rodent",
+    "ferret": "Ferret",
+    "bird": "Bird",
+    "reptile": "Reptile",
+    "fish": "Fish",
+    "other_exotic": "Other exotic"
+  },
+  "specialties": {
+    "general_practice": "General practice",
+    "surgery": "Surgery",
+    "internal_medicine": "Internal medicine",
+    "dermatology": "Dermatology",
+    "dentistry": "Dentistry",
+    "cardiology": "Cardiology",
+    "orthopedics": "Orthopaedics",
+    "ophthalmology": "Ophthalmology",
+    "oncology": "Oncology",
+    "neurology": "Neurology",
+    "diagnostic_imaging": "Diagnostic imaging",
+    "exotic_animals": "Exotic animals"
+  }
+}

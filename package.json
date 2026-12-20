@@ -3,24 +3,41 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
     "import": "tsx scripts/import/index.ts",
     "search": "tsx scripts/search/index.ts",
     "generate:test-data": "tsx scripts/generate/index.ts",
     "test-data:clean": "tsx scripts/generate/clean.ts",
     "test": "vitest run",
     "test:db": "vitest run --config vitest.db.config.ts",
-    "typecheck": "tsc --noEmit"
+    "eval:chat": "tsx evals/chat.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.scripts.json"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.125",
+    "@ai-sdk/google": "^4.0.146",
+    "@ai-sdk/openai": "^4.0.141",
+    "@ai-sdk/react": "^4.0.211",
     "@supabase/supabase-js": "^2.120.1",
+    "ai": "^7.1.15",
     "dotenv": "^18.0.10",
     "exceljs": "^4.4.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.35",
     "supabase": "^3.7.0",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
