@@ -2,12 +2,12 @@
 
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, type UIMessage } from 'ai';
-import Image from 'next/image';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { replyText, type FindVetsOutput } from '../lib/chat/vets';
 import { Disclaimer } from './Disclaimer';
 import { useLanguage } from './LanguageProvider';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { PageFooter } from './PageFooter';
 import { Logo } from './Logo';
 import { VetCards } from './VetCards';
 
@@ -135,7 +135,7 @@ export function Chat({ testMode }: { testMode: boolean }) {
   );
 
   return (
-    <div className={`mx-auto flex max-w-[720px] flex-col ${empty ? 'h-dvh' : 'min-h-dvh'}`}>
+    <div className={`mx-auto flex flex-col ${empty ? 'h-dvh max-w-[720px]' : 'min-h-dvh max-w-[960px]'}`}>
       <header className="flex items-center justify-between gap-3 px-4 py-4">
         <div className="flex items-center gap-3">
           <Logo className="text-3xl" />
@@ -193,20 +193,7 @@ export function Chat({ testMode }: { testMode: boolean }) {
               </svg>
               {t.empty.find}
             </button>
-            <div className="shrink-0 pt-6">
-              <Image
-                src="/images/dog-cat.png"
-                alt=""
-                loading="eager"
-                width={2172}
-                height={724}
-                sizes="(min-width: 720px) 688px, 100vw"
-                className="aspect-[2172/315] w-full object-cover object-[50%_56%]"
-              />
-            </div>
-            <p className="pt-4 text-center text-sm">
-              {t.footer.legal} <span aria-hidden="true" className="px-3">|</span> {t.footer.company}
-            </p>
+            <PageFooter className="shrink-0 pt-6" />
           </form>
         ) : (
           <ol aria-live="polite" className="flex flex-col gap-4">
@@ -215,14 +202,18 @@ export function Chat({ testMode }: { testMode: boolean }) {
               const cards = cardsOf(message);
               if (message.role === 'user') {
                 return (
-                  <li key={message.id} className="max-w-[85%] self-end rounded-3xl rounded-br-md bg-brand px-4 py-2 break-words whitespace-pre-wrap text-white">
-                    {text}
+                  <li key={message.id} className="flex items-start gap-3 rounded-3xl border border-line bg-surface px-5 py-3 shadow-card break-words whitespace-pre-wrap">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="mt-0.5 size-5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                      <circle cx="11" cy="11" r="7" />
+                      <path d="m20 20-3.5-3.5" />
+                    </svg>
+                    <span>{text}</span>
                   </li>
                 );
               }
               return (
                 <li key={message.id} className="flex flex-col gap-3 break-words">
-                  {text && <p className="whitespace-pre-wrap">{text}</p>}
+                  {text && <p className="max-w-[70ch] whitespace-pre-wrap">{text}</p>}
                   {cards && <VetCards output={cards} />}
                 </li>
               );
@@ -244,6 +235,7 @@ export function Chat({ testMode }: { testMode: boolean }) {
             ))}
           </div>
         )}
+        {!empty && <PageFooter className="mt-auto pt-10" />}
       </main>
 
       {!empty && (
