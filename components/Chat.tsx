@@ -3,6 +3,7 @@
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, type UIMessage } from 'ai';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { sampleResults, TEST_PHRASE } from '../lib/chat/test-results';
 import { replyText, type FindVetsOutput } from '../lib/chat/vets';
 import { Disclaimer } from './Disclaimer';
 import { useLanguage } from './LanguageProvider';
@@ -65,7 +66,7 @@ function cardsOf(message: Message): FindVetsOutput | undefined {
 
 export function Chat({ testMode }: { testMode: boolean }) {
   const { lang, t } = useLanguage();
-  const { messages, sendMessage, regenerate, status, error } = useChat<Message>({ transport });
+  const { messages, setMessages, sendMessage, regenerate, status, error } = useChat<Message>({ transport });
   const [draft, setDraft] = useState('');
   const [location, setLocation] = useState<Location | null>(null);
   const [locationFailed, setLocationFailed] = useState(false);
@@ -79,9 +80,13 @@ export function Chat({ testMode }: { testMode: boolean }) {
   useEffect(() => {
     const id = messages.findLast((m) => m.metadata?.conversationId)?.metadata?.conversationId;
     if (id) conversationId.current = id;
-    // To the very bottom: the input bar would cover anything scrolled only into the window.
-    if (messages.length > 0) window.scrollTo(0, document.documentElement.scrollHeight);
-  }, [messages, status]);
+  }, [messages]);
+
+  // Show the start of the newest question and its answer, not the footer at the very end.
+  const lastUserId = messages.findLast((m) => m.role === 'user')?.id;
+  useEffect(() => {
+    if (lastUserId) document.getElementById(`message-${lastUserId}`)?.scrollIntoView({ block: 'start' });
+  }, [lastUserId]);
 
   const body = () => ({
     conversationId: conversationId.current,
@@ -95,6 +100,24 @@ export function Chat({ testMode }: { testMode: boolean }) {
     if (!trimmed || busy) return;
     setDraft('');
     setLocationFailed(false);
+    if (testMode && trimmed.toLowerCase() === TEST_PHRASE) {
+      // Sample results without calling the AI. Marked as notices, so they never go back to the server.
+      const metadata = { notice: true };
+      setMessages([
+        ...messages,
+        { id: crypto.randomUUID(), role: 'user', metadata, parts: [{ type: 'text', text: trimmed }] },
+        {
+          id: crypto.randomUUID(),
+          role: 'assistant',
+          metadata,
+          parts: [
+            { type: 'tool-find_vets', toolCallId: crypto.randomUUID(), state: 'output-available', input: {}, output: sampleResults() },
+            { type: 'text', text: 'Test mode: these are sample results, no AI was used.' },
+          ],
+        },
+      ]);
+      return;
+    }
     void sendMessage({ text: trimmed }, { body: body() });
   };
 
@@ -135,7 +158,8 @@ export function Chat({ testMode }: { testMode: boolean }) {
   );
 
   return (
-    <div className={`mx-auto flex flex-col ${empty ? 'h-dvh max-w-[720px]' : 'min-h-dvh max-w-[960px]'}`}>
+    <div className={`flex flex-col ${empty ? 'h-dvh' : 'min-h-dvh'}`}>
+      <div className={`mx-auto flex min-h-0 w-full flex-1 flex-col ${empty ? 'max-w-[720px]' : 'max-w-[960px]'}`}>
       <header className="flex items-center justify-between gap-3 px-4 py-4">
         <div className="flex items-center gap-3">
           <Logo className="text-3xl" />
@@ -202,7 +226,7 @@ export function Chat({ testMode }: { testMode: boolean }) {
               const cards = cardsOf(message);
               if (message.role === 'user') {
                 return (
-                  <li key={message.id} className="flex items-start gap-3 rounded-3xl border border-line bg-surface px-5 py-3 shadow-card break-words whitespace-pre-wrap">
+                  <li key={message.id} id={`message-${message.id}`} className="flex scroll-mt-4 items-start gap-3 rounded-3xl border border-line bg-surface px-5 py-3 shadow-card break-words whitespace-pre-wrap">
                     <svg aria-hidden="true" viewBox="0 0 24 24" className="mt-0.5 size-5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                       <circle cx="11" cy="11" r="7" />
                       <path d="m20 20-3.5-3.5" />
@@ -237,9 +261,11 @@ export function Chat({ testMode }: { testMode: boolean }) {
         )}
         {!empty && <PageFooter className="mt-auto pt-10" />}
       </main>
+      </div>
 
       {!empty && (
-        <div className="sticky bottom-0 bg-surface/90 px-4 py-3 backdrop-blur">
+        <div className="sticky bottom-0 border-t border-brand/10 bg-lilac px-4 py-3">
+          <div className="mx-auto max-w-[960px]">
           {locationNote}
           <form
             onSubmit={(event) => {
@@ -275,6 +301,7 @@ export function Chat({ testMode }: { testMode: boolean }) {
               {t.chat.send}
             </button>
           </form>
+          </div>
         </div>
       )}
     </div>

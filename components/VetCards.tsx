@@ -4,7 +4,7 @@ import type { FindVetsOutput, Vet } from '../lib/chat/vets';
 import { useLanguage } from './LanguageProvider';
 import { Paw } from './Paw';
 
-const action = 'flex min-h-11 items-center justify-center gap-2 rounded-full border border-brand bg-surface px-4 text-sm font-semibold whitespace-nowrap text-brand hover:bg-brand-tint';
+const action = 'flex min-h-11 min-w-28 flex-1 items-center justify-center gap-2 rounded-full border border-brand bg-surface px-4 text-sm font-semibold whitespace-nowrap text-brand hover:bg-brand-tint';
 
 function ExternalIcon() {
   return (
@@ -35,7 +35,7 @@ function VetCard({ vet, outside }: { vet: Vet; outside: boolean }) {
   const booking = webUrl(vet.booking_url);
 
   return (
-    <li className="flex flex-col gap-4 rounded-3xl border border-line bg-surface p-4 shadow-card sm:flex-row sm:items-center">
+    <li className="flex flex-col gap-4 rounded-3xl border border-line bg-surface p-4 shadow-card">
       <div className="flex min-w-0 flex-1 items-center gap-4">
         <div aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-brand-tint text-brand">
           <Paw className="size-8" />
@@ -66,7 +66,7 @@ function VetCard({ vet, outside }: { vet: Vet; outside: boolean }) {
           )}
         </div>
       </div>
-      <div className="flex flex-wrap gap-2 sm:w-40 sm:shrink-0 sm:flex-col">
+      <div className="flex flex-wrap gap-2">
         {vet.phone && (
           <a href={`tel:${vet.phone.replace(/[^+\d]/g, '')}`} className={action}>
             {t.card.call}
