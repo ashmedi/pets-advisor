@@ -2,6 +2,10 @@
   "title": "Aiunoo – znajdź weterynarza",
   "testData": "Dane testowe",
   "language": "Język",
+  "footer": {
+    "legal": "Informacje prawne",
+    "company": "Firma"
+  },
   "disclaimer": {
     "line": "Aiunoo pomaga znaleźć weterynarza. Nie jest weterynarzem i nie udziela porad medycznych.",
     "full": "Jeśli życie Twojego zwierzęcia może być zagrożone, natychmiast zadzwoń do weterynarza. Informacje o lecznicach pochodzą z naszej bazy i mogą być nieaktualne, więc godziny otwarcia potwierdź telefonicznie. Rozmowy przechowujemy przez 90 dni, aby ulepszać usługę, a przetwarza je nasz dostawca AI. Nie podawaj danych osobowych, takich jak imię i nazwisko, adres czy numer telefonu.",
@@ -12,11 +16,8 @@
   },
   "empty": {
     "heading": "Jak możemy dziś pomóc Twojemu zwierzakowi?",
-    "examples": {
-      "diarrhea": "Mój kot ma biegunkę",
-      "rabbit": "Znajdź weterynarza dla mojego królika w Krakowie",
-      "tomorrow": "Weterynarz dla psa otwarty jutro wieczorem w Warszawie"
-    }
+    "placeholder": "Napisz, czego potrzebuje Twój zwierzak...",
+    "find": "Znajdź rozwiązanie"
   },
   "chat": {
     "inputLabel": "Twoja wiadomość",

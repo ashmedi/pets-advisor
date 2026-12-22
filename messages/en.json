@@ -2,6 +2,10 @@
   "title": "Aiunoo – find a vet",
   "testData": "Test data",
   "language": "Language",
+  "footer": {
+    "legal": "Legal",
+    "company": "Company"
+  },
   "disclaimer": {
     "line": "Aiunoo helps you find a vet. It is not a vet and does not give medical advice.",
     "full": "If your pet's life may be in danger, call a vet immediately. Vet information comes from our database and may be out of date, so please confirm opening hours by phone. Conversations are stored for 90 days to improve the service and are processed by our AI provider. Please don't share personal details such as your name, address or phone number.",
@@ -12,11 +16,8 @@
   },
   "empty": {
     "heading": "How can we help your pet today?",
-    "examples": {
-      "diarrhea": "My cat has diarrhea",
-      "rabbit": "Find a vet for my rabbit in Kraków",
-      "tomorrow": "Dog vet open tomorrow evening in Warsaw"
-    }
+    "placeholder": "Tell us what your pet needs...",
+    "find": "Find a solution"
   },
   "chat": {
     "inputLabel": "Your message",

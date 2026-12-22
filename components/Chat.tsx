@@ -2,6 +2,7 @@
 
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, type UIMessage } from 'ai';
+import Image from 'next/image';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { replyText, type FindVetsOutput } from '../lib/chat/vets';
 import { Disclaimer } from './Disclaimer';
@@ -42,6 +43,15 @@ const transport = new DefaultChatTransport<Message>({
     return response;
   },
 });
+
+function PinIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11Z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </svg>
+  );
+}
 
 const textOf = (message: Message) => replyText(message.parts);
 
@@ -108,8 +118,24 @@ export function Chat({ testMode }: { testMode: boolean }) {
     }
   };
 
+  const empty = messages.length === 0;
+  const locationNote = (
+    <>
+      {locationFailed && <p role="status" className="mb-2 text-sm text-muted">{t.chat.locationError}</p>}
+      {location && (
+        <p className="mb-2 inline-flex items-center gap-1 rounded-full bg-brand-tint pl-3 text-sm">
+          <span aria-hidden="true">📍</span>
+          {t.chat.locationShared}
+          <button type="button" onClick={() => setLocation(null)} aria-label={t.chat.removeLocation} className="size-11 rounded-full text-brand">
+            ×
+          </button>
+        </p>
+      )}
+    </>
+  );
+
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[720px] flex-col">
+    <div className={`mx-auto flex max-w-[720px] flex-col ${empty ? 'h-dvh' : 'min-h-dvh'}`}>
       <header className="flex items-center justify-between gap-3 px-4 py-4">
         <div className="flex items-center gap-3">
           <Logo className="text-3xl" />
@@ -123,24 +149,65 @@ export function Chat({ testMode }: { testMode: boolean }) {
       </header>
       <Disclaimer />
 
-      <main className="flex-1 px-4 py-6">
-        {messages.length === 0 ? (
-          <div className="pt-8 text-center">
-            <h1 className="text-3xl font-semibold tracking-tight">{t.empty.heading}</h1>
-            <ul className="mt-6 flex flex-col items-center gap-3">
-              {Object.entries(t.empty.examples).map(([key, example]) => (
-                <li key={key}>
-                  <button
-                    type="button"
-                    onClick={() => send(example)}
-                    className="min-h-11 rounded-full border border-line bg-surface px-5 py-2 shadow-card hover:bg-brand-tint"
-                  >
-                    {example}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <main className="flex min-h-0 flex-1 flex-col px-4 py-4">
+        {empty ? (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              send(draft);
+            }}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            <h1 className="sr-only">{t.empty.heading}</h1>
+            <div className="flex min-h-36 flex-1 flex-col rounded-[2rem] border border-line bg-surface p-5 shadow-card">
+              <textarea
+                aria-label={t.chat.inputLabel}
+                placeholder={t.empty.placeholder}
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                onKeyDown={onKeyDown}
+                maxLength={MAX_LENGTH}
+                className="min-h-0 w-full flex-1 resize-none bg-transparent text-lg outline-none placeholder:text-muted"
+              />
+              <div className="flex items-center justify-end">
+                <button
+                  type="button"
+                  aria-label={t.chat.useLocation}
+                  title={t.chat.useLocation}
+                  onClick={useMyLocation}
+                  className="flex size-11 items-center justify-center rounded-full border-l border-line text-ink hover:text-brand"
+                >
+                  <PinIcon />
+                </button>
+              </div>
+            </div>
+            <div className="flex justify-center pt-3 empty:pt-0">{locationNote}</div>
+            <button
+              type="submit"
+              disabled={!draft.trim() || busy}
+              className="mx-auto mt-4 flex min-h-14 w-full max-w-sm items-center justify-center gap-3 rounded-full bg-brand px-8 text-lg font-semibold text-white shadow-card hover:bg-brand-hover disabled:opacity-50"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              {t.empty.find}
+            </button>
+            <div className="shrink-0 pt-6">
+              <Image
+                src="/images/dog-cat.png"
+                alt=""
+                loading="eager"
+                width={2172}
+                height={724}
+                sizes="(min-width: 720px) 688px, 100vw"
+                className="aspect-[2172/315] w-full object-cover object-[50%_56%]"
+              />
+            </div>
+            <p className="pt-4 text-center text-sm">
+              {t.footer.legal} <span aria-hidden="true" className="px-3">|</span> {t.footer.company}
+            </p>
+          </form>
         ) : (
           <ol aria-live="polite" className="flex flex-col gap-4">
             {messages.map((message) => {
@@ -179,55 +246,45 @@ export function Chat({ testMode }: { testMode: boolean }) {
         )}
       </main>
 
-      <div className="sticky bottom-0 bg-surface/90 px-4 py-3 backdrop-blur">
-        {locationFailed && <p role="status" className="mb-2 text-sm text-muted">{t.chat.locationError}</p>}
-        {location && (
-          <p className="mb-2 inline-flex items-center gap-1 rounded-full bg-brand-tint pl-3 text-sm">
-            <span aria-hidden="true">📍</span>
-            {t.chat.locationShared}
-            <button type="button" onClick={() => setLocation(null)} aria-label={t.chat.removeLocation} className="size-11 rounded-full text-brand">
-              ×
+      {!empty && (
+        <div className="sticky bottom-0 bg-surface/90 px-4 py-3 backdrop-blur">
+          {locationNote}
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              send(draft);
+            }}
+            className="flex items-end gap-2"
+          >
+            <button
+              type="button"
+              aria-label={t.chat.useLocation}
+              title={t.chat.useLocation}
+              onClick={useMyLocation}
+              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-brand hover:bg-brand-tint"
+            >
+              <PinIcon />
             </button>
-          </p>
-        )}
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            send(draft);
-          }}
-          className="flex items-end gap-2"
-        >
-          <button
-            type="button"
-            aria-label={t.chat.useLocation}
-            title={t.chat.useLocation}
-            onClick={useMyLocation}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-brand hover:bg-brand-tint"
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.900-7 11-7 11Z" />
-              <circle cx="12" cy="10" r="2.500" />
-            </svg>
-          </button>
-          <textarea
-            aria-label={t.chat.inputLabel}
-            placeholder={t.chat.placeholder}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={onKeyDown}
-            maxLength={MAX_LENGTH}
-            rows={1}
-            className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none rounded-3xl border border-line bg-surface px-4 py-2 shadow-card"
-          />
-          <button
-            type="submit"
-            disabled={!draft.trim() || busy}
-            className="min-h-11 shrink-0 rounded-full bg-brand px-6 font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
-          >
-            {t.chat.send}
-          </button>
-        </form>
-      </div>
+            <textarea
+              aria-label={t.chat.inputLabel}
+              placeholder={t.chat.placeholder}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={onKeyDown}
+              maxLength={MAX_LENGTH}
+              rows={1}
+              className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none rounded-3xl border border-line bg-surface px-4 py-2 shadow-card"
+            />
+            <button
+              type="submit"
+              disabled={!draft.trim() || busy}
+              className="min-h-11 shrink-0 rounded-full bg-brand px-6 font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
+            >
+              {t.chat.send}
+            </button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
