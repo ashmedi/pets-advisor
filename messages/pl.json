@@ -1,9 +1,9 @@
 {
-  "title": "PetsAdvisor – znajdź weterynarza",
+  "title": "Aiunoo – znajdź weterynarza",
   "testData": "Dane testowe",
   "language": "Język",
   "disclaimer": {
-    "line": "PetsAdvisor pomaga znaleźć weterynarza. Nie jest weterynarzem i nie udziela porad medycznych.",
+    "line": "Aiunoo pomaga znaleźć weterynarza. Nie jest weterynarzem i nie udziela porad medycznych.",
     "full": "Jeśli życie Twojego zwierzęcia może być zagrożone, natychmiast zadzwoń do weterynarza. Informacje o lecznicach pochodzą z naszej bazy i mogą być nieaktualne, więc godziny otwarcia potwierdź telefonicznie. Rozmowy przechowujemy przez 90 dni, aby ulepszać usługę, a przetwarza je nasz dostawca AI. Nie podawaj danych osobowych, takich jak imię i nazwisko, adres czy numer telefonu.",
     "more": "Więcej",
     "less": "Mniej",

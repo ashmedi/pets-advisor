@@ -1,9 +1,9 @@
 {
-  "title": "PetsAdvisor – find a vet",
+  "title": "Aiunoo – find a vet",
   "testData": "Test data",
   "language": "Language",
   "disclaimer": {
-    "line": "PetsAdvisor helps you find a vet. It is not a vet and does not give medical advice.",
+    "line": "Aiunoo helps you find a vet. It is not a vet and does not give medical advice.",
     "full": "If your pet's life may be in danger, call a vet immediately. Vet information comes from our database and may be out of date, so please confirm opening hours by phone. Conversations are stored for 90 days to improve the service and are processed by our AI provider. Please don't share personal details such as your name, address or phone number.",
     "more": "More",
     "less": "Less",

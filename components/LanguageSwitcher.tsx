@@ -14,7 +14,7 @@ export function LanguageSwitcher() {
             lang={code}
             aria-pressed={lang === code}
             onClick={() => setLang(code)}
-            className={`min-h-11 min-w-11 rounded-xl uppercase ${lang === code ? 'font-semibold text-brand' : 'text-muted'}`}
+            className={`min-h-11 min-w-11 rounded-full uppercase ${lang === code ? 'font-semibold text-brand' : 'text-muted'}`}
           >
             {code}
           </button>

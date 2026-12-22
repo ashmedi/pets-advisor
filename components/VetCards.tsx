@@ -3,7 +3,7 @@
 import type { FindVetsOutput, Vet } from '../lib/chat/vets';
 import { useLanguage } from './LanguageProvider';
 
-const button = 'flex min-h-11 items-center justify-center rounded-xl border px-4 font-medium';
+const button = 'flex min-h-11 items-center justify-center rounded-full border px-5 font-semibold';
 const secondary = `${button} border-line bg-surface text-brand hover:bg-brand-tint`;
 /** Only web addresses become links: the data is imported from spreadsheets. */
 const webUrl = (url: string | null) => (url && /^https?:\/\//i.test(url) ? url : null);
@@ -27,7 +27,7 @@ function VetCard({ vet, outside }: { vet: Vet; outside: boolean }) {
   const booking = webUrl(vet.booking_url);
 
   return (
-    <li className="rounded-2xl border border-line bg-surface-alt p-4">
+    <li className="rounded-3xl border border-line bg-surface p-5 shadow-card">
       {outside && (
         <p className="mb-2 text-sm font-medium text-brand">{t.card.nearest.replace('{km}', String(vet.distance_km))}</p>
       )}

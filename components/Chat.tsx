@@ -2,12 +2,12 @@
 
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, type UIMessage } from 'ai';
-import Image from 'next/image';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { replyText, type FindVetsOutput } from '../lib/chat/vets';
 import { Disclaimer } from './Disclaimer';
 import { useLanguage } from './LanguageProvider';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { Logo } from './Logo';
 import { VetCards } from './VetCards';
 
 const MAX_LENGTH = 1000;
@@ -110,9 +110,9 @@ export function Chat({ testMode }: { testMode: boolean }) {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-[720px] flex-col">
-      <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-2">
+      <header className="flex items-center justify-between gap-3 px-4 py-4">
         <div className="flex items-center gap-3">
-          <Image src="/logo.png" alt="PetsAdvisor" width={2168} height={725} sizes="160px" priority className="h-12 w-auto" />
+          <Logo className="text-3xl" />
           {testMode && (
             <span className="rounded-full border border-brand px-2 py-0.5 text-xs whitespace-nowrap text-brand">
               {t.testData}
@@ -126,14 +126,14 @@ export function Chat({ testMode }: { testMode: boolean }) {
       <main className="flex-1 px-4 py-6">
         {messages.length === 0 ? (
           <div className="pt-8 text-center">
-            <h1 className="text-2xl font-semibold">{t.empty.heading}</h1>
+            <h1 className="text-3xl font-semibold tracking-tight">{t.empty.heading}</h1>
             <ul className="mt-6 flex flex-col items-center gap-3">
               {Object.entries(t.empty.examples).map(([key, example]) => (
                 <li key={key}>
                   <button
                     type="button"
                     onClick={() => send(example)}
-                    className="min-h-11 rounded-xl border border-line px-4 py-2 hover:bg-brand-tint"
+                    className="min-h-11 rounded-full border border-line bg-surface px-5 py-2 shadow-card hover:bg-brand-tint"
                   >
                     {example}
                   </button>
@@ -148,7 +148,7 @@ export function Chat({ testMode }: { testMode: boolean }) {
               const cards = cardsOf(message);
               if (message.role === 'user') {
                 return (
-                  <li key={message.id} className="max-w-[85%] self-end rounded-2xl bg-brand px-4 py-2 break-words whitespace-pre-wrap text-white">
+                  <li key={message.id} className="max-w-[85%] self-end rounded-3xl rounded-br-md bg-brand px-4 py-2 break-words whitespace-pre-wrap text-white">
                     {text}
                   </li>
                 );
@@ -165,7 +165,7 @@ export function Chat({ testMode }: { testMode: boolean }) {
         {failed && (
           <div role="alert" className="mt-4 flex flex-wrap items-center gap-3">
             <p>{t.chat.error}</p>
-            <button type="button" onClick={() => void regenerate({ body: body() })} className="min-h-11 rounded-xl border border-brand px-4 text-brand hover:bg-brand-tint">
+            <button type="button" onClick={() => void regenerate({ body: body() })} className="min-h-11 rounded-full border border-brand px-5 text-brand hover:bg-brand-tint">
               {t.chat.retry}
             </button>
           </div>
@@ -179,7 +179,7 @@ export function Chat({ testMode }: { testMode: boolean }) {
         )}
       </main>
 
-      <div className="sticky bottom-0 border-t border-line bg-surface-alt px-4 py-3">
+      <div className="sticky bottom-0 bg-surface/90 px-4 py-3 backdrop-blur">
         {locationFailed && <p role="status" className="mb-2 text-sm text-muted">{t.chat.locationError}</p>}
         {location && (
           <p className="mb-2 inline-flex items-center gap-1 rounded-full bg-brand-tint pl-3 text-sm">
@@ -202,7 +202,7 @@ export function Chat({ testMode }: { testMode: boolean }) {
             aria-label={t.chat.useLocation}
             title={t.chat.useLocation}
             onClick={useMyLocation}
-            className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-brand hover:bg-brand-tint"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-brand hover:bg-brand-tint"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.900-7 11-7 11Z" />
@@ -217,12 +217,12 @@ export function Chat({ testMode }: { testMode: boolean }) {
             onKeyDown={onKeyDown}
             maxLength={MAX_LENGTH}
             rows={1}
-            className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none rounded-xl border border-line bg-surface px-3 py-2"
+            className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none rounded-3xl border border-line bg-surface px-4 py-2 shadow-card"
           />
           <button
             type="submit"
             disabled={!draft.trim() || busy}
-            className="min-h-11 shrink-0 rounded-xl bg-brand px-4 font-medium text-white hover:bg-brand-hover disabled:opacity-50"
+            className="min-h-11 shrink-0 rounded-full bg-brand px-6 font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
           >
             {t.chat.send}
           </button>

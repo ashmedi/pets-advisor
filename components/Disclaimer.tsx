@@ -30,7 +30,7 @@ export function Disclaimer() {
   if (collapsed) {
     return (
       <div className="flex justify-end px-4">
-        <button type="button" onClick={() => collapse(false)} className="min-h-11 rounded-xl text-sm text-brand underline">
+        <button type="button" onClick={() => collapse(false)} className="min-h-11 rounded-full px-2 text-sm text-brand underline">
           {t.disclaimer.show}
         </button>
       </div>
@@ -53,7 +53,7 @@ export function Disclaimer() {
         aria-label={t.disclaimer.hide}
         title={t.disclaimer.hide}
         onClick={() => collapse(true)}
-        className="min-h-11 min-w-11 rounded-xl text-xl text-brand"
+        className="min-h-11 min-w-11 rounded-full text-xl text-brand"
       >
         ×
       </button>
